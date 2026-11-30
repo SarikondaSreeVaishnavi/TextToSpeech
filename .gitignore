@@ -1,0 +1,59 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+venv/
+.venv/
+ENV/
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+dist/
+build/
+.next/
+
+# IDE and editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Operating system
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Uploaded documents
+uploads/
+data/uploads/
+private_uploads/
+
+# Generated audio
+generated_audio/
+audio_cache/
+data/audio/
+
+# Temporary files
+temp/
+tmp/
+*.log
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Downloaded model weights
+models/
+*.pt
+*.pth
+*.onnx
