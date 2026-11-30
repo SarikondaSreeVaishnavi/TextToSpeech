@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, Route, Routes, useNavigate, useParams } from "react-router-dom";
 import { BookOpen, Headphones, Home, Library, Upload, Volume2, Pause, Play, SkipBack, SkipForward, Search, Trash2, ChevronRight } from "lucide-react";
 import { request, uploadBook } from "./services/api";
+import { API_URL } from "./services/api";
 
 const nav = [
   { to: "/", label: "Home", icon: Home },
@@ -180,7 +181,7 @@ function ListenPage() {
     request(`/api/books/${bookId}`).then(setBook).catch(() => setBook(null));
     request(`/api/chapters/${chapterId}/audio`).then(data => setSegments(data.segments)).catch(() => setSegments([]));
   }, [bookId, chapterId]);
-  const audio = segments[index] ? `http://localhost:8000/api/audio?path=${encodeURIComponent(segments[index].audio_path)}` : null;
+  const audio = segments[index] ? `${API_URL}/api/audio?path=${encodeURIComponent(segments[index].audio_path)}` : null;
   useEffect(() => { if (!segments[index]) return; const element = audioRef.current; if (!element) return; if (playing) element.play().catch(() => setPlaying(false)); else element.pause(); }, [playing, index, segments]);
   const toggle = () => setPlaying(value => !value);
   const chapterIndex = book?.chapters?.findIndex(chapter => chapter.id === chapterId) ?? 0;
