@@ -16,6 +16,16 @@ app.add_middleware(
 )
 app.include_router(router)
 
+@app.get("/")
+def root():
+    return {
+        "name": "EchoShelf Audiobook Platform",
+        "status": "running",
+        "health": "/api/health",
+        "documentation": "/docs",
+        "frontend": "https://sarikondasreevaishnavi.github.io/TextToSpeech/",
+    }
+
 @app.on_event("startup")
 def startup():
     init_db()
