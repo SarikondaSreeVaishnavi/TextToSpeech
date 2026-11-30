@@ -6,23 +6,37 @@ from ebooklib import epub, ITEM_DOCUMENT
 from bs4 import BeautifulSoup
 import pytesseract
 
+class DocumentExtractionError(Exception):
+    pass
+
 CHAPTER_PATTERN = re.compile(
     r"(?im)^\s*(?:chapter|part)\s+(?:[a-z]+|\d+|[ivxlcdm]+)(?:\b|[:.\s-])",
 )
 
 def extract_pdf(path: Path) -> str:
+    if not path.read_bytes()[:8].startswith(b"%PDF-"):
+        raise DocumentExtractionError("The file is not a valid PDF.")
     pages = []
-    with fitz.open(path) as document:
-        for page in document:
-            text = page.get_text("text").strip()
-            if not text:
-                pixmap = page.get_pixmap(dpi=200)
-                image_path = path.with_suffix(".ocr.png")
-                pixmap.save(image_path)
-                text = pytesseract.image_to_string(str(image_path))
-                image_path.unlink(missing_ok=True)
-            if text:
-                pages.append(text)
+    try:
+        with fitz.open(path) as document:
+            for page in document:
+                text = page.get_text("text").strip()
+                if not text:
+                    pixmap = page.get_pixmap(dpi=200)
+                    image_path = path.with_suffix(".ocr.png")
+                    try:
+                        pixmap.save(image_path)
+                        text = pytesseract.image_to_string(str(image_path)).strip()
+                    except (OSError, pytesseract.TesseractNotFoundError):
+                        raise DocumentExtractionError(
+                            "This page appears to be scanned and OCR is unavailable on the server."
+                        )
+                    finally:
+                        image_path.unlink(missing_ok=True)
+                if text:
+                    pages.append(text)
+    except (fitz.FileDataError, fitz.EmptyFileError) as error:
+        raise DocumentExtractionError("The PDF is corrupted or cannot be opened.") from error
     return "\n\n".join(pages)
 
 def extract_epub(path: Path) -> str:

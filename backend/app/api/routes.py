@@ -1,4 +1,5 @@
 import json
+import logging
 import shutil
 import uuid
 from pathlib import Path
@@ -13,6 +14,7 @@ from ..services.job_service import generate_chapter
 
 router = APIRouter(prefix="/api")
 ALLOWED = {".pdf": "pdf", ".epub": "epub", ".txt": "txt", ".docx": "docx"}
+logger = logging.getLogger("echoshelf.upload")
 
 class ProgressInput(BaseModel):
     chapter_id: str | None = None
@@ -53,9 +55,15 @@ async def upload_book(file: UploadFile = File(...), background_tasks: Background
         raise HTTPException(400, "The document is empty.")
     try:
         text = extract_text(target)
-    except Exception:
+    except Exception as error:
+        logger.exception("Document extraction failed for suffix=%s", suffix)
         target.unlink(missing_ok=True)
-        raise HTTPException(400, "The document is corrupted or text could not be extracted.")
+        if hasattr(error, "detail"):
+            raise
+        message = str(error)
+        if len(message) > 180:
+            message = "The document could not be parsed."
+        raise HTTPException(400, message or "The document could not be extracted.")
     if not text.strip():
         target.unlink(missing_ok=True)
         raise HTTPException(400, "No readable text was found in the document.")
